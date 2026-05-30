@@ -1,0 +1,1429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily 🌟 Tracker</title>
+  <meta name="theme-color" content="#0d8066">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Daily Tracker">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="tracker-icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --ink: #17242c;
+      --muted: #62717a;
+      --line: #d7e0e4;
+      --panel: #ffffff;
+      --bg: #f5f8f5;
+      --green: #0d8066;
+      --green-soft: #e0f3ed;
+      --blue: #285f9f;
+      --blue-soft: #e4eff9;
+      --red: #bf4d39;
+      --gold: #9a6400;
+      --gold-soft: #fff1c7;
+      --shadow: 0 18px 45px rgba(24, 36, 45, .1);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(13,128,102,.14), transparent 34%),
+        linear-gradient(135deg, #f8faf7, #e8f1f7);
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .app {
+      width: min(1200px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 26px 0 38px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: end;
+      padding: 20px 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subhead {
+      margin: 10px 0 0;
+      max-width: 700px;
+      color: var(--muted);
+    }
+
+    .date-card, .toolbar, .person, .panel, .tabs {
+      background: rgba(255,255,255,.94);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .date-card {
+      padding: 16px;
+      min-width: 235px;
+    }
+
+    .label {
+      display: block;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .today-date {
+      margin-top: 4px;
+      font-weight: 950;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      min-height: 40px;
+      padding: 9px 14px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tab.active {
+      background: var(--ink);
+      color: white;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(190px, 1fr) auto auto auto;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .primary, .secondary, .danger, .add, .tiny-action {
+      min-height: 42px;
+      padding: 10px 14px;
+      color: #fff;
+    }
+
+    .primary, .add { background: var(--green); }
+    .secondary { background: #26343d; }
+    .danger { background: var(--red); }
+    .blue { background: var(--blue); }
+    .ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--red);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 350px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .people {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .person { overflow: hidden; }
+
+    .person-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      overflow-wrap: anywhere;
+    }
+
+    .name-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .name-form input {
+      padding: 9px 10px;
+    }
+
+    .name-form button {
+      min-height: 38px;
+      padding: 8px 10px;
+    }
+
+    h3 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+    }
+
+    .stars {
+      color: var(--gold);
+      font-weight: 950;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .stars strong {
+      display: block;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .level-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 18px 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: .84rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .badge.gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .progress {
+      padding: 12px 18px 16px;
+    }
+
+    .bar {
+      height: 9px;
+      background: #e9eef0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--green);
+      border-radius: inherit;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .task-form, .bonus-form {
+      display: grid;
+      grid-template-columns: 1fr 92px 44px;
+      gap: 8px;
+      padding: 0 18px 18px;
+    }
+
+    .add {
+      padding: 0;
+      font-size: 1.3rem;
+    }
+
+    .tasks {
+      display: grid;
+      gap: 8px;
+      padding: 0 18px 18px;
+    }
+
+    .task {
+      display: grid;
+      grid-template-columns: 34px 1fr auto 34px;
+      gap: 10px;
+      align-items: center;
+      min-height: 52px;
+      padding: 9px;
+      background: #fbfcfa;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .task.done {
+      background: var(--green-soft);
+    }
+
+    .check {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 2px solid #91a1ab;
+      background: #fff;
+      color: transparent;
+    }
+
+    .task.done .check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .task-title {
+      min-width: 0;
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    .task.done .task-title {
+      color: #45665d;
+      text-decoration: line-through;
+    }
+
+    .pill {
+      min-width: 56px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: .84rem;
+      font-weight: 950;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .remove {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      background: transparent;
+      color: var(--red);
+      font-size: 1.2rem;
+    }
+
+    .side {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-row, .history-item, .stat-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .summary-row:first-child, .stat-row:first-child {
+      border-top: 0;
+    }
+
+    .score {
+      color: var(--blue);
+      font-size: 1.2rem;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.4;
+    }
+
+    .history {
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .sync-code {
+      min-height: 86px;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: .82rem;
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: .86rem;
+      font-weight: 900;
+    }
+
+    .sync-status.live {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .chart {
+      display: grid;
+      gap: 10px;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: minmax(90px, 140px) 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .chart-bar {
+      height: 12px;
+      background: #e9eef0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .chart-bar span {
+      display: block;
+      height: 100%;
+      background: var(--blue);
+    }
+
+    .message-list {
+      display: grid;
+      gap: 8px;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    .message {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfa;
+    }
+
+    .message strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .game-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(14, 24, 31, .72);
+    }
+
+    .game-layer.active { display: grid; }
+
+    .game {
+      width: min(560px, 100%);
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 25px 80px rgba(0,0,0,.28);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .game-board {
+      position: relative;
+      height: 220px;
+      margin: 14px 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #f7fbff, #fff8df);
+    }
+
+    .falling-star {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 1.3rem;
+      font-weight: 950;
+      user-select: none;
+      animation: fall 2.8s linear forwards;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-55px) rotate(0deg); }
+      to { transform: translateY(290px) rotate(190deg); }
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 20;
+      max-width: min(380px, calc(100vw - 36px));
+      padding: 13px 14px;
+      background: #18242d;
+      color: white;
+      border-radius: 8px;
+      box-shadow: 0 18px 45px rgba(24, 36, 45, .18);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: .2s ease;
+      font-weight: 800;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      header, .layout, .people, .stats-grid, .toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app { width: min(100% - 20px, 1200px); }
+      .task { grid-template-columns: 34px 1fr 34px; }
+      .pill { grid-column: 2; justify-self: start; }
+      .chart-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Daily 🌟 Tracker</h1>
+        <p class="subhead">Track daily programs, earn 🌟, build streaks, level up, share progress, and celebrate perfect days together.</p>
+      </div>
+      <section class="date-card">
+        <span class="label">Today</span>
+        <div class="today-date" id="todayDate"></div>
+      </section>
+    </header>
+
+    <nav class="tabs" aria-label="App sections">
+      <button class="tab active" data-view-button="today" type="button">Today</button>
+      <button class="tab" data-view-button="stats" type="button">Stats</button>
+      <button class="tab" data-view-button="sync" type="button">Sync</button>
+    </nav>
+
+    <section class="view active" id="todayView">
+      <section class="toolbar">
+        <input id="newFriendName" placeholder="Add friend name" aria-label="Add friend name">
+        <button class="primary" id="addFriend" type="button">Add Friend</button>
+        <button class="primary blue" id="installApp" type="button" hidden>Install App</button>
+        <button class="secondary" id="closeDay" type="button">Close Day</button>
+        <button class="danger" id="newDay" type="button">New Day</button>
+      </section>
+
+      <section class="layout">
+        <div class="people" id="people"></div>
+        <aside class="side">
+          <section class="panel">
+            <h3>Daily Message</h3>
+            <div class="panel-grid">
+              <textarea id="dailyMessage" placeholder="Write your message, goal, promise, or motivation for today."></textarea>
+              <button class="primary" id="saveMessage" type="button">Save Message</button>
+            </div>
+          </section>
+          <section class="panel">
+            <h3>Support Messages</h3>
+            <form class="panel-grid" id="supportForm">
+              <select id="supportFrom" aria-label="Message from"></select>
+              <select id="supportTo" aria-label="Message to"></select>
+              <textarea id="supportText" placeholder="Send a supportive message."></textarea>
+              <button class="primary" type="submit">Send Support</button>
+            </form>
+            <div class="message-list" id="supportMessages"></div>
+          </section>
+          <section class="panel">
+            <h3>Today’s 🌟</h3>
+            <div id="summary"></div>
+          </section>
+          <section class="panel">
+            <h3>End-of-Day History</h3>
+            <div class="history" id="history"></div>
+          </section>
+        </aside>
+      </section>
+    </section>
+
+    <section class="view" id="statsView">
+      <div class="stats-grid" id="stats"></div>
+    </section>
+
+    <section class="view" id="syncView">
+      <div class="stats-grid">
+        <section class="panel wide">
+          <h3>Live Together</h3>
+          <p class="muted">Open this app from the live sync server, enter the same room name on every device, and everyone’s tasks update together automatically.</p>
+          <div class="panel-grid">
+            <input id="liveRoom" placeholder="Room name, for example divya-friends" aria-label="Live sync room">
+            <button class="primary" id="connectLiveSync" type="button">Connect Live Sync</button>
+            <span class="sync-status" id="liveSyncStatus">Offline mode</span>
+          </div>
+        </section>
+        <section class="panel">
+          <h3>Online Sync</h3>
+          <p class="muted">Use this as a backup when live sync is not running. Create a code and send it to your friend so they can import the same tracker state.</p>
+          <div class="panel-grid">
+            <button class="primary" id="makeSyncCode" type="button">Create Sync Code</button>
+            <textarea class="sync-code" id="syncCode" readonly placeholder="Your sync code will appear here."></textarea>
+            <button class="secondary" id="copySyncCode" type="button">Copy Code</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h3>Import Sync Code</h3>
+          <div class="panel-grid">
+            <textarea class="sync-code" id="importCode" placeholder="Paste a sync code here."></textarea>
+            <button class="primary" id="importSyncCode" type="button">Import Code</button>
+          </div>
+        </section>
+        <section class="panel wide">
+          <h3>How Sync Works</h3>
+          <p class="muted">After one person closes or updates the day, create a sync code and send it to the other person. The other person imports it to get the same tasks, 🌟, streaks, levels, message, support notes, bonuses, and history.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <section class="game-layer" id="gameLayer" aria-modal="true" role="dialog">
+    <div class="game">
+      <h2>Perfect Day Celebration</h2>
+      <p class="muted">Catch as many falling 🌟 as you can. Each catch adds bonus 🌟 to today’s saved history.</p>
+      <div class="game-board" id="gameBoard"></div>
+      <div class="summary-row">
+        <strong>Game bonus</strong>
+        <div class="score" id="gameScore">0 🌟</div>
+      </div>
+      <button class="primary" id="finishGame" type="button">Finish Celebration</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const key = "personalDailyStarsTracker.v2";
+    const todayKey = isoDate(new Date());
+    const starter = {
+      dailyMessage: "",
+      supportMessages: [],
+      lastClosedDate: "",
+      people: [
+        { id: "you", name: "You", streak: 0, totalStars: 0, tasks: [
+          task("Morning program", 5),
+          task("Study or focused work", 10),
+          task("Exercise", 8)
+        ], bonuses: [] },
+        { id: "friend", name: "Friend", streak: 0, totalStars: 0, tasks: [
+          task("Morning program", 5),
+          task("Priority task", 10),
+          task("Health habit", 8)
+        ], bonuses: [] }
+      ],
+      history: []
+    };
+
+    let state = normalize(load());
+    let pendingPerfectEntry = null;
+    let gameTimer = null;
+    let gameBonus = 0;
+    let installPrompt = null;
+    let suppressLivePush = false;
+    const liveSync = {
+      enabled: false,
+      room: localStorage.getItem("dailyTrackerLiveRoom") || "",
+      clientId: localStorage.getItem("dailyTrackerClientId") || safeId(),
+      revision: 0,
+      timer: null
+    };
+    localStorage.setItem("dailyTrackerClientId", liveSync.clientId);
+
+    const peopleEl = document.getElementById("people");
+    const summaryEl = document.getElementById("summary");
+    const historyEl = document.getElementById("history");
+    const statsEl = document.getElementById("stats");
+    const toastEl = document.getElementById("toast");
+    const newFriendName = document.getElementById("newFriendName");
+    const dailyMessage = document.getElementById("dailyMessage");
+    const supportForm = document.getElementById("supportForm");
+    const supportFrom = document.getElementById("supportFrom");
+    const supportTo = document.getElementById("supportTo");
+    const supportText = document.getElementById("supportText");
+    const supportMessages = document.getElementById("supportMessages");
+    const gameLayer = document.getElementById("gameLayer");
+    const gameBoard = document.getElementById("gameBoard");
+    const gameScore = document.getElementById("gameScore");
+    const installApp = document.getElementById("installApp");
+    const liveRoom = document.getElementById("liveRoom");
+    const liveSyncStatus = document.getElementById("liveSyncStatus");
+
+    document.getElementById("todayDate").textContent = new Intl.DateTimeFormat("en", {
+      weekday: "long", month: "long", day: "numeric", year: "numeric"
+    }).format(new Date());
+
+    document.querySelectorAll("[data-view-button]").forEach(button => {
+      button.addEventListener("click", () => showView(button.dataset.viewButton));
+    });
+    document.getElementById("addFriend").addEventListener("click", addFriend);
+    newFriendName.addEventListener("keydown", event => {
+      if (event.key === "Enter") addFriend();
+    });
+    document.getElementById("saveMessage").addEventListener("click", saveMessage);
+    supportForm.addEventListener("submit", sendSupportMessage);
+    document.getElementById("closeDay").addEventListener("click", closeDay);
+    document.getElementById("newDay").addEventListener("click", newDay);
+    document.getElementById("makeSyncCode").addEventListener("click", makeSyncCode);
+    document.getElementById("copySyncCode").addEventListener("click", copySyncCode);
+    document.getElementById("importSyncCode").addEventListener("click", importSyncCode);
+    document.getElementById("connectLiveSync").addEventListener("click", connectLiveSync);
+    document.getElementById("finishGame").addEventListener("click", finishGame);
+    installApp.addEventListener("click", installTrackerApp);
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      installApp.hidden = false;
+    });
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    render();
+    liveRoom.value = liveSync.room;
+    if (location.protocol !== "file:" && liveSync.room) connectLiveSync();
+
+    function task(title, stars) {
+      return { id: safeId(), title, stars, done: false };
+    }
+
+    function bonus(title, stars) {
+      return { id: safeId(), title, stars, claimed: false };
+    }
+
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(key)) || JSON.parse(localStorage.getItem("personalDailyCreditsTracker")) || starter;
+      } catch {
+        return starter;
+      }
+    }
+
+    function normalize(data) {
+      const next = structuredClone(data || starter);
+      next.dailyMessage = next.dailyMessage || "";
+      next.supportMessages = Array.isArray(next.supportMessages) ? next.supportMessages.map(message => ({
+        id: message.id || safeId(),
+        from: message.from || "Someone",
+        to: message.to || "Everyone",
+        text: message.text || "",
+        date: message.date || todayKey
+      })).filter(message => message.text) : [];
+      next.history = Array.isArray(next.history) ? next.history : [];
+      next.lastClosedDate = next.lastClosedDate || "";
+      next.people = (next.people || starter.people).map((p, index) => ({
+        id: p.id || `friend-${index + 1}-${safeId()}`,
+        name: p.name || `Friend ${index + 1}`,
+        streak: Number(p.streak || 0),
+        totalStars: Number(p.totalStars || 0),
+        tasks: Array.isArray(p.tasks) ? p.tasks.map(t => ({
+          id: t.id || safeId(),
+          title: t.title || "Task",
+          stars: Number(t.stars ?? t.credits ?? 5),
+          done: Boolean(t.done)
+        })) : [],
+        bonuses: Array.isArray(p.bonuses) ? p.bonuses.map(b => ({
+          id: b.id || safeId(),
+          title: b.title || "Bonus",
+          stars: Number(b.stars ?? b.credits ?? 3),
+          claimed: Boolean(b.claimed)
+        })) : []
+      }));
+      if (!next.people.length) next.people = structuredClone(starter.people);
+      return next;
+    }
+
+    function save() {
+      localStorage.setItem(key, JSON.stringify(state));
+      if (liveSync.enabled && !suppressLivePush) pushLiveState();
+    }
+
+    function render() {
+      dailyMessage.value = state.dailyMessage;
+      renderPeople();
+      renderSummary();
+      renderHistory();
+      renderSupportMessages();
+      renderStats();
+      save();
+    }
+
+    function showView(name) {
+      document.querySelectorAll(".tab").forEach(button => {
+        button.classList.toggle("active", button.dataset.viewButton === name);
+      });
+      document.querySelectorAll(".view").forEach(view => {
+        view.classList.toggle("active", view.id === `${name}View`);
+      });
+    }
+
+    function renderPeople() {
+      peopleEl.innerHTML = "";
+      state.people.forEach((p) => {
+        const earned = todayStars(p);
+        const possible = possibleStars(p);
+        const completeCount = p.tasks.filter(t => t.done).length;
+        const percent = possible ? Math.round((earned / possible) * 100) : 0;
+        const card = document.createElement("article");
+        card.className = "person";
+        card.innerHTML = `
+          <div class="person-top">
+            <div>
+              <span class="label">Daily Program</span>
+              <h2>${clean(p.name)}</h2>
+              <form class="name-form" data-person="${p.id}">
+                <input name="name" value="${clean(p.name)}" aria-label="Edit name for ${clean(p.name)}">
+                <button class="secondary" type="submit">Save</button>
+              </form>
+            </div>
+            <div class="stars"><strong>${earned}</strong><span>🌟</span></div>
+          </div>
+          <div class="level-row">
+            <span class="badge">Level ${levelFor(p.totalStars + earned)}</span>
+            <span class="badge gold">${p.streak} day streak</span>
+            <span class="badge">${starText(p.totalStars + earned)} lifetime</span>
+          </div>
+          <div class="progress">
+            <div class="bar"><span style="width:${Math.min(percent, 100)}%"></span></div>
+            <div class="meta"><span>${completeCount}/${p.tasks.length} tasks done</span><span>${percent}%</span></div>
+          </div>
+          <form class="task-form" data-person="${p.id}" data-kind="task">
+            <input name="title" placeholder="Add task or program" required>
+            <select name="stars">
+              <option value="3">3 🌟</option>
+              <option value="5" selected>5 🌟</option>
+              <option value="8">8 🌟</option>
+              <option value="10">10 🌟</option>
+              <option value="15">15 🌟</option>
+            </select>
+            <button class="add" type="submit" title="Add task">+</button>
+          </form>
+          <form class="bonus-form" data-person="${p.id}" data-kind="bonus">
+            <input name="title" placeholder="Add bonus goal" required>
+            <select name="stars">
+              <option value="2">2 🌟</option>
+              <option value="5" selected>5 🌟</option>
+              <option value="10">10 🌟</option>
+            </select>
+            <button class="add blue" type="submit" title="Add bonus">+</button>
+          </form>
+          <div class="tasks">
+            ${p.tasks.length ? p.tasks.map(t => itemHtml(p.id, t, "task")).join("") : `<p class="muted">No tasks yet. Add your program for today.</p>`}
+            ${p.bonuses.length ? `<span class="label">Bonus 🌟</span>${p.bonuses.map(b => itemHtml(p.id, b, "bonus")).join("")}` : ""}
+            ${state.people.length > 1 ? `<button class="ghost" data-remove-person="${p.id}" type="button">Remove Friend</button>` : ""}
+          </div>
+        `;
+        card.querySelector(".name-form").addEventListener("submit", savePersonName);
+        card.querySelectorAll("form[data-kind]").forEach(form => form.addEventListener("submit", addItem));
+        card.querySelectorAll("[data-toggle]").forEach(btn => {
+          btn.addEventListener("click", () => toggleItem(btn.dataset.person, btn.dataset.toggle, btn.dataset.kind));
+        });
+        card.querySelectorAll("[data-remove]").forEach(btn => {
+          btn.addEventListener("click", () => removeItem(btn.dataset.person, btn.dataset.remove, btn.dataset.kind));
+        });
+        card.querySelectorAll("[data-remove-person]").forEach(btn => {
+          btn.addEventListener("click", () => removePerson(btn.dataset.removePerson));
+        });
+        peopleEl.appendChild(card);
+      });
+    }
+
+    function itemHtml(personId, item, kind) {
+      const done = kind === "bonus" ? item.claimed : item.done;
+      return `
+        <div class="task ${done ? "done" : ""}">
+          <button class="check" data-person="${personId}" data-kind="${kind}" data-toggle="${item.id}" type="button" aria-label="Toggle ${kind}">${done ? "✓" : ""}</button>
+          <div class="task-title">${clean(item.title)}</div>
+          <span class="pill">${starText(item.stars)}</span>
+          <button class="remove" data-person="${personId}" data-kind="${kind}" data-remove="${item.id}" type="button" aria-label="Remove ${kind}">x</button>
+        </div>
+      `;
+    }
+
+    function renderSummary() {
+      summaryEl.innerHTML = state.people.map(p => {
+        const earned = todayStars(p);
+        const possible = possibleStars(p);
+        return `<div class="summary-row"><div><strong>${clean(p.name)}</strong><div class="muted">Level ${levelFor(p.totalStars + earned)} | ${p.streak} day streak</div></div><div class="score">${starText(earned)}/${starText(possible)}</div></div>`;
+      }).join("");
+    }
+
+    function renderHistory() {
+      if (!state.history.length) {
+        historyEl.innerHTML = `<p class="muted">Click Close Day to save your 🌟 here.</p>`;
+        return;
+      }
+      historyEl.innerHTML = state.history.map(entry => `
+        <div class="history-item">
+          <div><strong>${clean(entry.date)}</strong><div class="muted">${entry.people.map(p => `${clean(p.name)}: ${starText(p.earned)}/${starText(p.possible)}`).join(" | ")}${entry.gameBonus ? ` | game +${starText(entry.gameBonus)}` : ""}</div></div>
+          <div class="score">${starText(entry.total)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderSupportMessages() {
+      const options = state.people.map(p => `<option value="${clean(p.name)}">${clean(p.name)}</option>`).join("");
+      supportFrom.innerHTML = options;
+      supportTo.innerHTML = `<option value="Everyone">Everyone</option>${options}`;
+
+      if (!state.supportMessages.length) {
+        supportMessages.innerHTML = `<p class="muted">Support messages will appear here.</p>`;
+        return;
+      }
+
+      supportMessages.innerHTML = state.supportMessages.slice(0, 12).map(message => `
+        <div class="message">
+          <strong>${clean(message.from)} to ${clean(message.to)}</strong>
+          <div>${clean(message.text)}</div>
+          <div class="muted">${clean(message.date)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderStats() {
+      const datedHistory = state.history
+        .map(entry => ({ ...entry, dateObj: historyDate(entry) }))
+        .filter(entry => entry.dateObj)
+        .sort((a, b) => b.dateObj - a.dateObj);
+      const weekly = groupByPeriod(datedHistory, weekKey);
+      const monthly = groupByPeriod(datedHistory, monthKey);
+      const currentMonth = monthKey(new Date());
+      const monthDays = daysInCurrentMonth(datedHistory, currentMonth);
+      const maxMonthTotal = Math.max(1, ...monthDays.map(day => day.total));
+      const allTotals = state.people.map(p => {
+        const historyStars = state.history.reduce((sum, day) => {
+          const record = day.people.find(item => item.name === p.name);
+          return sum + Number(record ? record.earned : 0);
+        }, 0);
+        return { person: p, historyStars, today: todayStars(p) };
+      });
+      const bestDay = state.history.reduce((best, entry) => !best || entry.total > best.total ? entry : best, null);
+      const totalSaved = state.history.reduce((sum, entry) => sum + Number(entry.total || 0), 0);
+      const maxHistory = Math.max(1, ...state.history.map(entry => entry.total || 0));
+
+      statsEl.innerHTML = `
+        <section class="panel">
+          <h3>Total 🌟</h3>
+          ${allTotals.map(row => `<div class="stat-row"><div><strong>${clean(row.person.name)}</strong><div class="muted">Saved + today</div></div><div class="score">${starText(row.historyStars + row.today)}</div></div>`).join("")}
+        </section>
+        <section class="panel">
+          <h3>Streaks & Levels</h3>
+          ${state.people.map(p => `<div class="stat-row"><div><strong>${clean(p.name)}</strong><div class="muted">Level ${levelFor(p.totalStars + todayStars(p))}</div></div><div class="score">${p.streak} days</div></div>`).join("")}
+        </section>
+        <section class="panel">
+          <h3>Best Day</h3>
+          ${bestDay ? `<div class="stat-row"><div><strong>${clean(bestDay.date)}</strong><div class="muted">${bestDay.people.map(p => clean(p.name)).join(" + ")}</div></div><div class="score">${starText(bestDay.total)}</div></div>` : `<p class="muted">Close a day to see your best day.</p>`}
+          <div class="stat-row"><div><strong>Saved 🌟</strong><div class="muted">All closed days</div></div><div class="score">${starText(totalSaved)}</div></div>
+        </section>
+        <section class="panel wide">
+          <h3>Weekly Report</h3>
+          <div class="chart">
+            ${weekly.length ? weekly.slice(0, 8).map(row => `<div class="chart-row"><strong>${clean(row.label)}</strong><div class="chart-bar"><span style="width:${Math.max(4, Math.round((row.total / Math.max(...weekly.map(w => w.total), 1)) * 100))}%"></span></div><div class="score">${starText(row.total)}</div></div>`).join("") : `<p class="muted">Close a few days to build weekly reports.</p>`}
+          </div>
+        </section>
+        <section class="panel wide">
+          <h3>Monthly Report</h3>
+          <div class="chart">
+            ${monthly.length ? monthly.slice(0, 12).map(row => `<div class="chart-row"><strong>${clean(row.label)}</strong><div class="chart-bar"><span style="width:${Math.max(4, Math.round((row.total / Math.max(...monthly.map(m => m.total), 1)) * 100))}%"></span></div><div class="score">${starText(row.total)}</div></div>`).join("") : `<p class="muted">Close days across a month to build monthly reports.</p>`}
+          </div>
+        </section>
+        <section class="panel wide">
+          <h3>Whole Month Chart</h3>
+          <div class="chart">
+            ${monthDays.length ? monthDays.map(day => `<div class="chart-row"><strong>${clean(day.label)}</strong><div class="chart-bar"><span style="width:${Math.max(4, Math.round((day.total / maxMonthTotal) * 100))}%"></span></div><div class="score">${starText(day.total)}</div></div>`).join("") : `<p class="muted">This month’s closed days will appear here.</p>`}
+          </div>
+        </section>
+        <section class="panel wide">
+          <h3>Recent Daily 🌟 Chart</h3>
+          <div class="chart">
+            ${state.history.length ? state.history.slice(0, 10).map(entry => `<div class="chart-row"><strong>${clean(entry.date)}</strong><div class="chart-bar"><span style="width:${Math.max(4, Math.round((entry.total / maxHistory) * 100))}%"></span></div><div class="score">${starText(entry.total)}</div></div>`).join("") : `<p class="muted">Your chart will appear after you close a day.</p>`}
+          </div>
+        </section>
+      `;
+    }
+
+    function addItem(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const title = form.elements.title.value.trim();
+      if (!title) return;
+      const list = form.dataset.kind === "bonus" ? person(form.dataset.person).bonuses : person(form.dataset.person).tasks;
+      list.push(form.dataset.kind === "bonus" ? bonus(title, Number(form.elements.stars.value)) : task(title, Number(form.elements.stars.value)));
+      form.reset();
+      form.elements.stars.value = form.dataset.kind === "bonus" ? "5" : "5";
+      render();
+      toast(form.dataset.kind === "bonus" ? "Bonus added." : "Task added.");
+    }
+
+    function toggleItem(personId, itemId, kind) {
+      const p = person(personId);
+      const list = kind === "bonus" ? p.bonuses : p.tasks;
+      const item = list.find(t => t.id === itemId);
+      if (!item) return;
+      if (kind === "bonus") item.claimed = !item.claimed;
+      else item.done = !item.done;
+      render();
+    }
+
+    function removeItem(personId, itemId, kind) {
+      const p = person(personId);
+      if (kind === "bonus") p.bonuses = p.bonuses.filter(t => t.id !== itemId);
+      else p.tasks = p.tasks.filter(t => t.id !== itemId);
+      render();
+      toast("Removed.");
+    }
+
+    function addFriend() {
+      const name = newFriendName.value.trim() || `Friend ${state.people.length + 1}`;
+      state.people.push({
+        id: `friend-${safeId()}`,
+        name,
+        streak: 0,
+        totalStars: 0,
+        tasks: [
+          task("Morning program", 5),
+          task("Priority task", 10),
+          task("Health habit", 8)
+        ],
+        bonuses: []
+      });
+      newFriendName.value = "";
+      render();
+      toast(`${name} added.`);
+    }
+
+    function savePersonName(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const p = person(form.dataset.person);
+      if (!p) return;
+      p.name = form.elements.name.value.trim() || p.name;
+      render();
+      toast("Name saved.");
+    }
+
+    function removePerson(personId) {
+      if (state.people.length <= 1) {
+        toast("Keep at least one person in the tracker.");
+        return;
+      }
+      const removed = person(personId);
+      state.people = state.people.filter(p => p.id !== personId);
+      render();
+      toast(`${removed ? removed.name : "Friend"} removed.`);
+    }
+
+    function saveMessage() {
+      state.dailyMessage = dailyMessage.value.trim();
+      render();
+      toast("Daily message saved.");
+    }
+
+    function sendSupportMessage(event) {
+      event.preventDefault();
+      const text = supportText.value.trim();
+      if (!text) return;
+      state.supportMessages.unshift({
+        id: safeId(),
+        from: supportFrom.value || "Someone",
+        to: supportTo.value || "Everyone",
+        text,
+        date: new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date())
+      });
+      state.supportMessages = state.supportMessages.slice(0, 50);
+      supportText.value = "";
+      render();
+      toast("Support message sent.");
+    }
+
+    function closeDay() {
+      if (state.lastClosedDate === todayKey) {
+        toast("Today is already closed. Start a new day first.");
+        return;
+      }
+
+      const perfect = state.people.every(p => p.tasks.length > 0 && p.tasks.every(t => t.done));
+      const people = state.people.map(p => {
+        const earned = todayStars(p);
+        const possible = possibleStars(p);
+        p.totalStars += earned;
+        p.streak = p.tasks.length > 0 && p.tasks.every(t => t.done) ? p.streak + 1 : 0;
+        return { name: p.name, earned, possible, streak: p.streak, level: levelFor(p.totalStars) };
+      });
+
+      pendingPerfectEntry = {
+        date: new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date()),
+        isoDate: todayKey,
+        total: people.reduce((sum, p) => sum + p.earned, 0),
+        message: state.dailyMessage,
+        supportMessages: state.supportMessages.slice(0, 10),
+        gameBonus: 0,
+        people
+      };
+
+      state.history.unshift(pendingPerfectEntry);
+      state.history = state.history.slice(0, 60);
+      state.lastClosedDate = todayKey;
+      render();
+
+      if (perfect) startGame();
+      else toast("Day closed and 🌟 saved.");
+    }
+
+    function newDay() {
+      state.people.forEach(p => {
+        p.tasks.forEach(t => t.done = false);
+        p.bonuses.forEach(b => b.claimed = false);
+      });
+      state.dailyMessage = "";
+      render();
+      toast("New day started.");
+    }
+
+    function makeSyncCode() {
+      document.getElementById("syncCode").value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      toast("Sync code created.");
+    }
+
+    async function connectLiveSync() {
+      const room = liveRoom.value.trim() || "daily-tracker";
+      if (location.protocol === "file:") {
+        setLiveStatus("Open the app from the live server URL to sync together.", false);
+        toast("Live sync needs the server URL, not the file link.");
+        return;
+      }
+
+      liveSync.room = room;
+      liveSync.enabled = true;
+      localStorage.setItem("dailyTrackerLiveRoom", room);
+      setLiveStatus(`Connecting to ${room}...`, false);
+      await pullLiveState(true);
+      clearInterval(liveSync.timer);
+      liveSync.timer = setInterval(() => pullLiveState(false), 1800);
+      setLiveStatus(`Live in room: ${room}`, true);
+      toast("Live sync connected.");
+    }
+
+    async function pullLiveState(seedIfEmpty) {
+      if (!liveSync.enabled || !liveSync.room) return;
+      try {
+        const response = await fetch(`/api/state?room=${encodeURIComponent(liveSync.room)}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Pull failed");
+        const data = await response.json();
+
+        if (!data.state && seedIfEmpty) {
+          await pushLiveState(true);
+          return;
+        }
+
+        if (data.state && Number(data.revision || 0) > liveSync.revision) {
+          liveSync.revision = Number(data.revision || 0);
+          suppressLivePush = true;
+          state = normalize(data.state);
+          render();
+          suppressLivePush = false;
+          setLiveStatus(`Live in room: ${liveSync.room}`, true);
+        }
+      } catch {
+        setLiveStatus("Live sync disconnected. Check the server.", false);
+      }
+    }
+
+    async function pushLiveState(seedOnly = false) {
+      if (!liveSync.enabled || !liveSync.room) return;
+      try {
+        const response = await fetch(`/api/state?room=${encodeURIComponent(liveSync.room)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clientId: liveSync.clientId,
+            revision: liveSync.revision,
+            seedOnly,
+            state
+          })
+        });
+        if (!response.ok) throw new Error("Push failed");
+        const data = await response.json();
+        liveSync.revision = Number(data.revision || liveSync.revision);
+        setLiveStatus(`Live in room: ${liveSync.room}`, true);
+      } catch {
+        setLiveStatus("Live sync disconnected. Check the server.", false);
+      }
+    }
+
+    function setLiveStatus(message, isLive) {
+      liveSyncStatus.textContent = message;
+      liveSyncStatus.classList.toggle("live", isLive);
+    }
+
+    async function copySyncCode() {
+      const code = document.getElementById("syncCode").value;
+      if (!code) {
+        toast("Create a sync code first.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(code);
+        toast("Sync code copied.");
+      } catch {
+        document.getElementById("syncCode").select();
+        toast("Select and copy the code.");
+      }
+    }
+
+    async function installTrackerApp() {
+      if (!installPrompt) {
+        toast("Use your browser menu to add this app to your home screen.");
+        return;
+      }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installApp.hidden = true;
+    }
+
+    function importSyncCode() {
+      const code = document.getElementById("importCode").value.trim();
+      if (!code) return;
+      try {
+        state = normalize(JSON.parse(decodeURIComponent(escape(atob(code)))));
+        render();
+        showView("today");
+        toast("Sync code imported.");
+      } catch {
+        toast("That sync code could not be imported.");
+      }
+    }
+
+    function startGame() {
+      gameBonus = 0;
+      gameScore.textContent = starText(0);
+      gameBoard.innerHTML = "";
+      gameLayer.classList.add("active");
+      toast("Perfect day unlocked the celebration game.");
+      clearInterval(gameTimer);
+      gameTimer = setInterval(dropStar, 520);
+      setTimeout(() => clearInterval(gameTimer), 8500);
+    }
+
+    function dropStar() {
+      const star = document.createElement("button");
+      star.className = "falling-star";
+      star.type = "button";
+      star.textContent = "🌟";
+      star.style.left = `${Math.random() * 86 + 4}%`;
+      star.addEventListener("click", () => {
+        gameBonus += 1;
+        gameScore.textContent = starText(gameBonus);
+        star.remove();
+      });
+      star.addEventListener("animationend", () => star.remove());
+      gameBoard.appendChild(star);
+    }
+
+    function finishGame() {
+      clearInterval(gameTimer);
+      gameLayer.classList.remove("active");
+      if (pendingPerfectEntry && gameBonus) {
+        pendingPerfectEntry.gameBonus += gameBonus;
+        pendingPerfectEntry.total += gameBonus;
+        state.people.forEach(p => p.totalStars += Math.floor(gameBonus / state.people.length));
+      }
+      pendingPerfectEntry = null;
+      render();
+      toast(`Celebration saved: +${starText(gameBonus)} bonus.`);
+    }
+
+    function todayStars(p) {
+      return p.tasks.filter(t => t.done).reduce((sum, t) => sum + Number(t.stars), 0)
+        + p.bonuses.filter(b => b.claimed).reduce((sum, b) => sum + Number(b.stars), 0);
+    }
+
+    function possibleStars(p) {
+      return p.tasks.reduce((sum, t) => sum + Number(t.stars), 0)
+        + p.bonuses.reduce((sum, b) => sum + Number(b.stars), 0);
+    }
+
+    function starText(value) {
+      return `${Number(value || 0)} 🌟`;
+    }
+
+    function levelFor(stars) {
+      return Math.floor(Number(stars || 0) / 50) + 1;
+    }
+
+    function historyDate(entry) {
+      if (entry.isoDate) {
+        const parts = entry.isoDate.split("-").map(Number);
+        if (parts.length === 3) return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+      const parsed = new Date(entry.date);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function groupByPeriod(entries, keyFn) {
+      const groups = new Map();
+      entries.forEach(entry => {
+        const period = keyFn(entry.dateObj);
+        const current = groups.get(period.key) || { label: period.label, sort: period.sort, total: 0, days: 0 };
+        current.total += Number(entry.total || 0);
+        current.days += 1;
+        groups.set(period.key, current);
+      });
+      return [...groups.values()].sort((a, b) => b.sort - a.sort);
+    }
+
+    function weekKey(date) {
+      const start = new Date(date);
+      const day = start.getDay();
+      start.setDate(start.getDate() - day);
+      return {
+        key: isoDate(start),
+        label: `Week of ${start.toLocaleDateString("en", { month: "short", day: "numeric" })}`,
+        sort: start.getTime()
+      };
+    }
+
+    function monthKey(date) {
+      return {
+        key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
+        label: date.toLocaleDateString("en", { month: "long", year: "numeric" }),
+        sort: new Date(date.getFullYear(), date.getMonth(), 1).getTime()
+      };
+    }
+
+    function daysInCurrentMonth(entries, currentMonth) {
+      const [year, month] = currentMonth.key.split("-").map(Number);
+      const totals = new Map();
+      entries
+        .filter(entry => monthKey(entry.dateObj).key === currentMonth.key)
+        .forEach(entry => totals.set(entry.dateObj.getDate(), (totals.get(entry.dateObj.getDate()) || 0) + Number(entry.total || 0)));
+      const days = new Date(year, month, 0).getDate();
+      return Array.from({ length: days }, (_, index) => {
+        const date = new Date(year, month - 1, index + 1);
+        return {
+          label: date.toLocaleDateString("en", { month: "short", day: "numeric" }),
+          total: totals.get(index + 1) || 0
+        };
+      });
+    }
+
+    function person(id) {
+      return state.people.find(p => p.id === id);
+    }
+
+    function safeId() {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+      return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function isoDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function clean(value) {
+      return String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
+    }
+
+    function toast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+  </script>
+</body>
+</html>
